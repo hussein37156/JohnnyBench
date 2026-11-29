@@ -1,5 +1,6 @@
 *.autosave
 *.slxc 
+*.original
 sfprj/
 slprj/
 sccprj/

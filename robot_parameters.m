@@ -6,7 +6,7 @@ B=diag(K./R);
 D=diag(K.*K./R);
 ts_trajectory=0.04;
 ts_encoder=0.01;
-ts_controller=0.001;
+ts_controller=0.01;
 tip_transformation=[1 0 0 0;
                     0 1 0 0;
                     0 0 1 0.05665;

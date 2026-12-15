@@ -4,7 +4,7 @@ Dj = N^2*D;
 mpcobj = nlmpc(14,7,7);
 mpcobj.Ts = ts_controller;
 
-% Discrete prediction model and its Jacobian, compiled by build_mex.m
+% Discrete prediction model and its Jacobian, compiled by rebuild_mex.m
 mpcobj.Model.IsContinuousTime = false;
 mpcobj.Model.NumberOfParameters = 2;
 mpcobj.Model.StateFcn     = @(x,u,Bj,Dj) manipulatorStateDT_mex(x,u,Bj,Dj,ts_controller);
@@ -37,6 +37,6 @@ u_hold = Bj \ gravityTorque(robot, initial_config(:));
 % catches function errors here, with a clear message
 validateFcns(mpcobj, [initial_config(:); zeros(7,1)], u_hold, [], {Bj, Dj});
 
-% found by block ID (1314), so it still works if the block is moved or renamed
-mpcBlock = Simulink.ID.getFullName('robot_simulation:1314');
+% found by block ID (236), so it still works if the block is moved or renamed
+mpcBlock = Simulink.ID.getFullName('JohnyAndBall:236');
 createParameterBus(mpcobj, mpcBlock, 'mpcParams', {Bj, Dj});

@@ -4,7 +4,7 @@ function sNext = propagateBallHybrid(s, dtTotal)
 %   s = [x; y; z; vx; vy; vz] forward by dtTotal seconds under gravity,
 %   resolving exact sub-step ground contact and restitution at z = zFloor.
 
-% Physical parameters matching ball_simulation.slx
+% Physical parameters matching JohnyAndBall.slx
 g = 9.80665;        % Gravity acceleration (m/s^2)
 zFloor = 0.0375;    % Ball center height at ground contact (ball_raduis = 3.75 cm)
 e = 0.80;           % Effective normal coefficient of restitution

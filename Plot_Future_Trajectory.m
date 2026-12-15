@@ -1,3 +1,12 @@
+% Read the full true trajectory and the UKF position estimate
+truth = out.truePosition;
+T = reshape(truth.Data, [], numel(truth.Time)).';
+
+estPos = squeeze(out.estimatedPosition.Data);
+if size(estPos, 1) == 3
+    estPos = estPos.';
+end
+
 % Read the predicted trajectories
 future = out.futurePositions;
 futureTimes = out.futureTimes;
@@ -14,60 +23,81 @@ positions = allPositions(:,:,idx);
 allTimes = reshape(futureTimes.Data, 30, []);
 timeAhead = allTimes(:,idx);
 
-% Display the predicted trajectory
+% Convert future offsets to simulation times and interpolate truth
+targetTimes = tNow + timeAhead;
+trueFuture = interp1(truth.Time(:), T, targetTimes, 'linear');
+
+% Display the complete trajectory plus the highlighted 0.30 s forecast
 figure;
+
+plot3(T(:,1), T(:,2), T(:,3), ...
+    'r--', 'LineWidth', 1.8);
+hold on;
+
+plot3(estPos(:,1), estPos(:,2), estPos(:,3), ...
+    'b-', 'LineWidth', 1.1);
 
 scatter3(positions(1,:), ...
     positions(2,:), ...
     positions(3,:), ...
     45, timeAhead, 'filled');
 
-hold on;
-
 plot3(positions(1,:), ...
     positions(2,:), ...
-    positions(3,:), 'k-');
+    positions(3,:), 'k-', 'LineWidth', 1.2);
 
 xlabel('X (m)');
 ylabel('Y (m)');
 zlabel('Z (m)');
 
-title(sprintf('Future trajectory predicted at t = %.2f s', tNow));
+title(sprintf('Complete Ball Trajectory & 0.30 s Forecast at t = %.2f s', tNow));
 
 cb = colorbar;
 cb.Label.String = 'Time ahead (s)';
 
 grid on;
-axis equal;
 view(3);
-% Read the true position
-truth = out.truePosition;
 
-T = reshape(truth.Data, [], numel(truth.Time)).';
+% Rescale axes to fit the complete trajectory with padding
+allX = [T(:,1).', estPos(:,1).', positions(1,:)];
+allY = [T(:,2).', estPos(:,2).', positions(2,:)];
+allZ = [T(:,3).', estPos(:,3).', positions(3,:)];
 
-% Convert future offsets to simulation times
-targetTimes = tNow + timeAhead;
+minSpan = 0.5; % metres
+padFrac = 0.1;
 
-% Get the true positions at the corresponding future times
-trueFuture = interp1( ...
-    truth.Time(:), T, targetTimes, 'linear');
+xSpan = max(max(allX) - min(allX), minSpan);
+ySpan = max(max(allY) - min(allY), minSpan);
+zSpan = max(max(allZ) - min(allZ), minSpan);
 
-% Add the true trajectory to the existing figure
-hold on;
+xMid = 0.5 * (max(allX) + min(allX));
+yMid = 0.5 * (max(allY) + min(allY));
+zMid = 0.5 * (max(allZ) + min(allZ));
 
-plot3(trueFuture(:,1), ...
-    trueFuture(:,2), ...
-    trueFuture(:,3), ...
-    'r--', 'LineWidth', 2);
+xlim([xMid - (0.5 + padFrac)*xSpan, xMid + (0.5 + padFrac)*xSpan]);
+ylim([yMid - (0.5 + padFrac)*ySpan, yMid + (0.5 + padFrac)*ySpan]);
+zlim([max(0, zMid - (0.5 + padFrac)*zSpan), zMid + (0.5 + padFrac)*zSpan]);
+pbaspect([1.5 1 1]);
 
-legend('Predicted points', ...
-    'Predicted path', ...
-    'True future path', ...
+lgd = legend('Complete true trajectory', ...
+    'Complete UKF trajectory', ...
+    'Predicted points (0.30 s)', ...
+    'Predicted path (0.30 s)', ...
     'Location', 'best');
+lgd.Title.String = 'Click item to hide/show';
+lgd.ItemHitFcn = @togglePlotVisibility;
 
-% Compare the final predicted and true positions
+% Compare the final predicted and true positions for the 0.30 s forecast
 disp('Final point: predicted versus true, in metres');
 
 disp(table(positions(:,end), trueFuture(end,:).', ...
     'VariableNames', {'Predicted_m', 'True_m'}, ...
     'RowNames', {'X','Y','Z'}));
+
+function togglePlotVisibility(~, event)
+    if strcmp(event.Peer.Visible, 'on')
+        event.Peer.Visible = 'off';
+    else
+        event.Peer.Visible = 'on';
+    end
+end

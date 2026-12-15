@@ -1,29 +1,30 @@
-% Read the recorded signals
-meas = out.measError;
-ukf  = out.ukfError;
+% Compare the UKF position estimate with the true ball position.
+truth = out.truePosition;
+estimate = out.estimatedPosition;
 
-% Put time samples in rows and X, Y, Z in columns
-measurementError = reshape( ...
-    meas.Data, [], numel(meas.Time)).';
+T = positionSamples(truth);
+E = positionSamples(estimate);
 
-filterError = reshape( ...
-    ukf.Data, [], numel(ukf.Time)).';
+assert(isequal(size(T), size(E)), ...
+    'True and estimated positions must have the same number of samples.');
 
-% Check that each signal contains three axes
-assert(size(measurementError,2) == 3, ...
-    'Measurement error must contain X, Y, Z.');
+assert(size(T, 2) == 3, ...
+    'Each position must contain X, Y, Z.');
 
-assert(size(filterError,2) == 3, ...
-    'UKF error must contain X, Y, Z.');
+% RMSE in millimetres
+positionError = E - T;
+rmseUKF = 1000 * sqrt(mean(positionError.^2, 1));
 
-% Calculate RMSE in millimetres
-rmseMeasurement = 1000*sqrt(mean(measurementError.^2, 1));
-rmseUKF = 1000*sqrt(mean(filterError.^2, 1));
-
-% Display results
-results = table( ...
-    rmseMeasurement(:), rmseUKF(:), ...
-    'VariableNames', {'Measurement_RMSE_mm', 'UKF_RMSE_mm'}, ...
+results = table(rmseUKF(:), ...
+    'VariableNames', {'UKF_RMSE_mm'}, ...
     'RowNames', {'X', 'Y', 'Z'});
 
 disp(results)
+
+function samples = positionSamples(signal)
+%POSITIONSAMPLES Return position samples as rows, with X, Y, Z in columns.
+samples = squeeze(signal.Data);
+if size(samples, 1) == 3
+    samples = reshape(samples, 3, []).';
+end
+end

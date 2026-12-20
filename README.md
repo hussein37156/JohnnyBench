@@ -8,6 +8,11 @@
 
 **JohnnyBench** is a complete closed-loop probabilistic robotics simulation built in MATLAB, Simulink, and Simscape Multibody (`JohnyAndBall.slx`). A 7-DoF robotic manipulator carrying a catch basket tracks a flying ball from noisy 3D position measurements, predicts its future trajectory (including ground bounces), selects a safe rim-clearing interception point, and drives its seven geared DC motors via Nonlinear Model Predictive Control (NMPC) at **100 Hz** (`Ts = 0.01 s`).
 
+![3D Ball & Basket Interception](images/interception_eval.png)
+
+### Catch Demo
+
+![JohnnyBench catch animation](images/JohnyAndBall.gif)
 ---
 
 ## System Architecture

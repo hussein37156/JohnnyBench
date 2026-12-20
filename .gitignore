@@ -8,5 +8,6 @@ codegen/
 *.mex*
 sim_*_log.txt
 dq_*.mat
+Docs/
 
 
